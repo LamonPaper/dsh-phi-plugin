@@ -12,6 +12,7 @@
     "./package.json": "./package.json"
   },
   "files": [
+    "assets",
     "index.js",
     "index.upstream.js",
     "icon.svg",
