@@ -1,9 +1,6 @@
 <div align="center">
   <h1>
-    <picture>
-      <source srcset="https://github.com/user-attachments/assets/b9dd395d-b983-4532-a6b1-12abfaba5cea" type="image/avif" width="80%" />
-      <img src="https://github.com/Catrong/phi-plugin/assets/117198625/3d952c50-80b5-4031-9104-666027fbddcb" width="80%">
-    </picture>
+    <img src="./assets/dsh-banner.jpg" width="80%" alt="Phi-plugin DSH Ver. — Phigros helper plugin for DeepSeek Harness" />
   
 ### [中文](./README.md) | English
   </h1>
