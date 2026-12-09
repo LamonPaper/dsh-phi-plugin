@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1020"/>
+      <stop offset="55%" stop-color="#13244a"/>
+      <stop offset="100%" stop-color="#1b3a63"/>
+    </linearGradient>
+    <linearGradient id="phi" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7fe3ff"/>
+      <stop offset="100%" stop-color="#b28bff"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect x="6" y="6" width="244" height="244" rx="52" fill="url(#bg)"/>
+  <rect x="6" y="6" width="244" height="244" rx="52" fill="none" stroke="#2f5f9e" stroke-width="2" opacity="0.65"/>
+  <g opacity="0.25" stroke="#8fd4ff" stroke-width="2" fill="none">
+    <path d="M24 96 L96 40 L168 40 L232 96"/>
+    <path d="M24 160 L96 216 L168 216 L232 160"/>
+  </g>
+  <g filter="url(#glow)" fill="url(#phi)">
+    <text x="128" y="150" font-family="Georgia, 'Times New Roman', serif" font-size="76" font-weight="700" text-anchor="middle" letter-spacing="2">φ</text>
+  </g>
+  <circle cx="128" cy="128" r="86" fill="none" stroke="url(#phi)" stroke-width="3" opacity="0.55" stroke-dasharray="10 14"/>
+  <text x="128" y="212" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="600" fill="#9ecbff" text-anchor="middle" letter-spacing="6">PHIGROS</text>
+</svg>

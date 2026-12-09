@@ -1,0 +1,5 @@
+# phi-plugin for DeepSeek Harness
+# 把上游 phi-plugin（Phigros 助手，ISC）挂载为 DSH 工具插件。
+- insert:
+    - id: phi-plugin-dsh
+      name: 'phi-plugin-dsh'

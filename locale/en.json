@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "phi-plugin (Phigros helper)",
+    "description": "Phigros score lookup, B19, song info, difficulty table, rankings, guess games, shop, aliases and themes, with rendering and artwork ported from the upstream phi-plugin project (ISC)."
+  }
+}

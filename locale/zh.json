@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "phi-plugin（Phigros 助手）",
+    "description": "Phigros 查分、B19、曲目信息、定数表、排行榜、猜曲绘/猜字母/猜RKS、商店、别名与主题，渲染图与美术风格完整移植自 phi-plugin 上游项目（ISC）。"
+  }
+}

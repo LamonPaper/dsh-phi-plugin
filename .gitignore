@@ -1,0 +1,47 @@
+# 忽略数据文件（含用户 sessionToken、桥接令牌、存档）
+/data/
+
+# 忽略运行时配置（保留 default_config 默认模板）
+/config/config/*
+
+# 忽略备份文件
+/backup/
+
+# 忽略 node_modules 目录
+/node_modules/
+
+# 忽略资源文件（曲绘、音乐、在线曲源等大文件）
+resources/original_ill/
+/resources/splited_music/
+/resources/info/songsurl.yaml
+/resources/otherill/
+
+# 忽略主题目录里运行时下载的主题（保留内置 milthm）
+/resources/themes/*
+!/resources/themes/milthm
+!/resources/themes/README.md
+
+# 忽略特定文件
+/package-lock.json
+/.hintrc
+tem.js
+guoba.support.js
+
+# 忽略特定目录和文件
+tem/
+chart/
+plugin-ill/
+
+# 忽略 model / lib / apps 中的旧文件
+/model/233.js
+/model/tem.txt
+/lib/tem.js
+/lib/2333.json
+/apps/guessName.js
+
+# 忽略临时文件与日志
+/temp/
+*.log
+.codegraph/
+.reasonix/
+.workbuddy-ai/
