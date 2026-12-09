@@ -11,13 +11,25 @@
 
 ## 安装
 
+### 方式一：Release 安装包（推荐）
+
+从 [Releases](https://github.com/LamonPaper/dsh-phi-plugin/releases) 下载 `phi-plugin-dsh-*.tgz`，然后在 DSH 里装这个文件：
+
 ```powershell
 # 在 DSH 会话里（或用插件管理 GUI）
-plugin_manager install_bundle  target: "C:\Users\Administrator\Documents\deepseek-harness\default-workspace\phi-plugin-dsh"
+plugin_manager install_bundle  target: "C:\Users\<你>\Downloads\phi-plugin-dsh-1.0.3-dsh.1.tgz"
 ```
 
-安装后条目 id 为 `include:phi-plugin-dsh`，启用/停用都用这个 id。
-依赖已随包安装（`node_modules` 内含 `puppeteer-core`、`art-template`、`schemastery` 等），无需额外 `npm install`。
+装完条目 id 是 `include:phi-plugin-dsh`；运行依赖（`art-template`、`chokidar`、`puppeteer-core` 等 40+ 个包）由 pnpm 自动装齐。
+首次运行会在插件目录下建 `temp/`、`data/`、`config/config/`，缺的曲绘按 `onLinePhiIllUrl` 走镜像在线下载。
+
+### 方式二：从源码目录安装（开发/调试用）
+
+```powershell
+plugin_manager install_bundle  target: "<仓库路径>\phi-plugin-dsh"
+```
+
+安装后条目 id 为 `include:phi-plugin-dsh`，启用/停用都用这个 id；命令行安装同 id 用 `plugin_manager set_plugin`。
 
 ## 使用
 

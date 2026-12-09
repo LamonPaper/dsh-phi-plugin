@@ -1,75 +1,75 @@
 {
-    "name": "phi-plugin-dsh",
-    "version": "1.0.2",
-    "description": "phi-plugin for DeepSeek Harness：Phigros 查分、B19、曲目信息、定数表、排行榜、猜曲绘/猜字母/猜RKS、商店、别名、主题等全部功能，渲染与美术风格沿用上游 phi-plugin。",
-    "type": "module",
-    "main": "./index.js",
-    "icon": "icon.svg",
-    "exports": {
-        ".": "./index.js",
-        "./icon": "./icon.svg",
-        "./locale/*.json": "./locale/*.json",
-        "./package.json": "./package.json"
-    },
-    "files": [
-        "index.js",
-        "index.upstream.js",
-        "icon.svg",
-        "locale",
-        "apps",
-        "components",
-        "config",
-        "lib",
-        "model",
-        "resources",
-        "scripts",
-        "types",
-        "koishi.cjs",
-        "koishi.js",
-        "runtime.js",
-        "LICENSE",
-        "README.md",
-        "README_en.md",
-        "cordis.patch.yml"
-    ],
-    "license": "ISC",
-    "repository": {
-        "type": "git",
-        "url": "git+https://github.com/Catrong/phi-plugin.git"
-    },
-    "homepage": "https://github.com/Catrong/phi-plugin#readme",
-    "engines": {
-        "node": ">=20"
-    },
-    "dependencies": {
-        "art-template": "^4.13.4",
-        "axios": "^1.7.9",
-        "chalk": "^5.3.0",
-        "chokidar": "^4.0.3",
-        "crypto-js": "^4.2.0",
-        "css-select": "^5.1.0",
-        "csv": "^6.3.11",
-        "echarts": "^5.6.0",
-        "echarts-wordcloud": "^2.1.0",
-        "htmlparser2": "^9.1.0",
-        "iconv-lite": "^0.6.3",
-        "jszip": "^3.10.1",
-        "lodash": "^4.17.21",
-        "node-fetch": "^3.3.2",
-        "pinyin-pro": "^3.26.0",
-        "puppeteer-core": "^24.43.1",
-        "qrcode": "^1.5.4",
-        "single-line-log": "^1.1.2",
-        "ulid": "^2.3.0",
-        "yaml": "^2.7.0",
-        "archiver": "^7.0.1"
-    },
-    "peerDependencies": {
-        "@deepseek-ai/schemastery": "^3.18.1"
-    },
-    "dsh": {
-        "bundle": {
-            "patch": "./cordis.patch.yml"
-        }
+  "name": "phi-plugin-dsh",
+  "version": "1.0.3-dsh.1",
+  "description": "phi-plugin for DeepSeek Harness：Phigros 查分、B19、曲目信息、定数表、排行榜、猜曲绘/猜字母/猜RKS、商店、别名、主题等全部功能，渲染与美术风格沿用上游 phi-plugin。",
+  "type": "module",
+  "main": "./index.js",
+  "icon": "icon.svg",
+  "exports": {
+    ".": "./index.js",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "index.upstream.js",
+    "icon.svg",
+    "locale",
+    "apps",
+    "components",
+    "config",
+    "lib",
+    "model",
+    "resources",
+    "scripts",
+    "types",
+    "koishi.cjs",
+    "koishi.js",
+    "runtime.js",
+    "LICENSE",
+    "README.md",
+    "README_en.md",
+    "cordis.patch.yml"
+  ],
+  "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Catrong/phi-plugin.git"
+  },
+  "homepage": "https://github.com/Catrong/phi-plugin#readme",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "art-template": "^4.13.4",
+    "axios": "^1.7.9",
+    "chalk": "^5.3.0",
+    "chokidar": "^4.0.3",
+    "crypto-js": "^4.2.0",
+    "css-select": "^5.1.0",
+    "csv": "^6.3.11",
+    "echarts": "^5.6.0",
+    "echarts-wordcloud": "^2.1.0",
+    "htmlparser2": "^9.1.0",
+    "iconv-lite": "^0.6.3",
+    "jszip": "^3.10.1",
+    "lodash": "^4.17.21",
+    "node-fetch": "^3.3.2",
+    "pinyin-pro": "^3.26.0",
+    "puppeteer-core": "^24.43.1",
+    "qrcode": "^1.5.4",
+    "single-line-log": "^1.1.2",
+    "ulid": "^2.3.0",
+    "yaml": "^2.7.0",
+    "archiver": "^7.0.1"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/schemastery": "^3.18.1"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
     }
+  }
 }
