@@ -377,15 +377,15 @@ Koishi 的全局前缀与 `cmdhead` 分别生效。例如 Koishi 前缀为 `!`�
 
 ### Star History
 
-<a href="https://www.star-history.com/#Catrong/phi-plugin&Date">
+## Star History
+
+<a href="https://www.star-history.com/?repos=lamonpaper%2Fdsh-phi-plugin&type=date&legend=top-left">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Catrong/phi-plugin&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=Catrong/phi-plugin&type=Date" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=Catrong/phi-plugin&type=Date" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=lamonpaper/dsh-phi-plugin&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=lamonpaper/dsh-phi-plugin&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=lamonpaper/dsh-phi-plugin&type=date&legend=top-left" />
  </picture>
 </a>
-
-
 ---
 
 ### 免责声明
