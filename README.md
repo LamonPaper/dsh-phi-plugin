@@ -4,7 +4,10 @@
   
 ### 中文 | [English](./README_en.md)
   </h1>
-
+## 注意
+  如果你在寻找适用于Yunzai-bot的Phi-Plugin，请前往 <https://github.com/Catrong/phi-plugin>
+  精简版请前往 <https://github.com/LamonPaper/dsh-phi-plugin-lite>
+  
 [![Guild](https://img.shields.io/badge/频道-Hutao114Pgr939-9cf?style=flat-square&logo=GroupMe)](https://pd.qq.com/s/e3z86q6bw)
 [![Guild](https://img.shields.io/badge/频道-RkBwFBaRqa-9cf?style=flat-square&logo=Discord)](https://discord.gg/invite/RkBwFBaRqa)
 [![Bilibili](https://img.shields.io/badge/Bilibili-就是不会告诉你-A4CAFA?style=flat-square&logo=bilibili&logoColor=white&labelColor=ff69b4)](https://space.bilibili.com/403342249)
@@ -22,7 +25,7 @@
 
 > **本仓库是 DeepSeek Harness（DSH）移植版**：功能与美术沿用上游 `phi-plugin`，新增 `components/platform/dsh.js`
 > 平台适配层（`puppeteer-core` + 本机 Edge 渲染）、工具入口 `phi_plugin`、以及 QQ 桥接直连接口。
-> 安装与差异说明见 [README.dsh.md](./README.dsh.md)；上游原版见 <https://github.com/Catrong/phi-plugin>。
+> 上游原版见 <https://github.com/Catrong/phi-plugin>。
 > 分支：`dsh-support`。
 
 `phi-plugin` 为查询Phigros信息的插件，包括b30、score、userinfo以及更多Phigros相关功能，有相关的建议和问题可以在[Issues](../../issues)中提出，欢迎[PR](../../pulls)。
@@ -33,134 +36,27 @@
 
 ### 安装
 
-#### Yunzai 安装
+### 方式一：Release 安装包（推荐）
 
-在Yunzai目录下运行
+从 [Releases](https://github.com/LamonPaper/dsh-phi-plugin/releases) 下载 `phi-plugin-dsh-*.tgz`，然后在 DSH 里装这个文件：
 
-> 使用Github
-
-```bash
-#安装插件本体
-git clone --depth=1 https://github.com/Catrong/phi-plugin.git ./plugins/phi-plugin/ 
-#进入插件目录
-cd ./plugins/phi-plugin/ 
-#安装插件所需依赖
-pnpm install -P
+```powershell
+# 在 DSH 会话里（或用插件管理 GUI）
+plugin_manager install_bundle  target: "C:\Users\<你>\Downloads\phi-plugin-dsh-1.0.3-dsh.1.tgz"
 ```
 
-> 使用Gitee
+装完条目 id 是 `include:phi-plugin-dsh`；运行依赖（`art-template`、`chokidar`、`puppeteer-core` 等 40+ 个包）由 pnpm 自动装齐。
+首次运行会在插件目录下建 `temp/`、`data/`、`config/config/`，缺的曲绘按 `onLinePhiIllUrl` 走镜像在线下载。
 
-```bash
-#安装插件本体
-git clone --depth=1 https://gitee.com/catrong/phi-plugin.git ./plugins/phi-plugin/
-#进入插件目录
-cd ./plugins/phi-plugin/
-#安装插件所需依赖
-pnpm install -P 
+### 方式二：从源码目录安装（开发/调试用）
+
+```powershell
+plugin_manager install_bundle  target: "<仓库路径>\phi-plugin-dsh"
 ```
 
-> [!WARNING]
-> 请使用主人权限执行该指令以下载曲绘，否则相关曲绘将无法正常展示！（可以是标准输入或者其他平台）
-> 
->```txt
-> /phi downill
->```
+安装后条目 id 为 `include:phi-plugin-dsh`，启用/停用都用这个 id；命令行安装同 id 用 `plugin_manager set_plugin`。
 
-> [!TIP]
-> 如果安装依赖时速度过慢，运行：
-> 
->```txt
-> pnpm config set registry https://registry.npmmirror.com
->```
-
-渲染器 SDK 现为按需提供的可选依赖。默认 Puppeteer 通常直接使用 Yunzai 宿主安装的 `puppeteer`（兼容 24.x）；若提示缺少该包，请在宿主根目录执行 `pnpm add puppeteer@^24.16.2`。选择 Shotium 时复用宿主服务，无需在本插件另装 Shotium SDK。
-
-模板维护者可参考 [Shotium 文字适配规则](docs/pvis.md)：在 `.art` 开头声明 `pvis`，正文保留 `name="pvis"`，由渲染入口统一补上字号。
-
-#### Koishi 安装
-
-<details>
-
-<summary>展开</summary>
-
-在已有的 Koishi 4 项目根目录执行（需要 Node.js，克隆或更新时需要 Git）：
-
-```sh
-node ./external/phi-plugin/scripts/install-koishi.cjs
-```
-
-首次安装时，也可以从包含此脚本的插件版本中单独取得 `scripts/install-koishi.cjs`，在 Koishi 根目录运行 `node install-koishi.cjs`。脚本会自动克隆缺失的插件本体；已有本体默认直接复用，不会自动更新。
-
-脚本会生成独立的 `koishi-plugin-phi-plugin` 包装包、安装依赖，并在 `koishi.yml` 登记插件，让 WebUI 能识别插件并显示配置表单。**不会修改本体 `phi-plugin/package.json`**，但会修改 Koishi 宿主的 `package.json` 和锁文件。已有插件配置、凭据、禁用状态及 Puppeteer 设置会保留；旧的相对路径入口会迁移为标准插件名。
-
-```sh
-# 预览安装计划，不修改文件
-node ./external/phi-plugin/scripts/install-koishi.cjs --dry-run
-# 从其他目录执行时指定 Koishi 根目录
-node /path/to/install-koishi.cjs --root /path/to/koishi-app
-# 更新本体并重新安装（仅允许干净 Git 工作区，快进更新）
-node ./external/phi-plugin/scripts/install-koishi.cjs --update
-# 只安装 Shotium 后端，首次安装也可使用此参数
-node ./external/phi-plugin/scripts/install-koishi.cjs --renderer shotium
-# 准备两种后端，自动跟随宿主使用 Shotium，否则使用 Puppeteer
-node ./external/phi-plugin/scripts/install-koishi.cjs --renderer auto
-# 准备并切换到 Koishi Puppeteer 服务
-node ./external/phi-plugin/scripts/install-koishi.cjs --renderer puppeteer
-```
-
-包管理器优先按宿主唯一的锁文件识别，也可用 `--manager npm`、`--manager yarn` 或 `--manager pnpm` 指定。Yarn 需要 2+ 且使用 `nodeLinker: node-modules`。pnpm 的本地链接不安装本体公共依赖，安装器会先用随 Node.js 提供的 npm 7+ 补齐本体公共运行依赖，跳过渲染器 peers、安装脚本和 npm 锁文件；宿主继续使用 pnpm，本体 `package.json` 和原锁文件均不修改。非默认 YAML 配置可用 `--config 文件路径` 指定。
-
-安装前会将待修改的已有宿主文件和包装文件备份至宿主 `.phi-plugin-install-backups/`。安装失败时可据此恢复；脚本不会自动回滚已安装的依赖，也不会自动重启 Koishi。安装成功后请重启 Koishi 并刷新 WebUI。
-
-请在控制台启用一个 `database` 服务。`--renderer` 省略时保留已有 phi-plugin 实例的 `renderer`，首次安装默认 `puppeteer`。选择 `shotium` 只安装 `@pixel.js/shotium` SDK，使用本插件管理的原生渲染器，无需 Puppeteer 服务或 Chrome。SDK 需要 Node.js 18+，由包管理器按系统与架构安装原生包，请保留 optionalDependencies。
-
-选择 `puppeteer` 会按需补齐 Puppeteer SDK、Koishi Puppeteer 服务依赖与配置；选择 `auto` 会准备两种后端，并补齐 Puppeteer 作为未检测到宿主 Shotium 时的后备。两者均保留已有服务、浏览器路径和禁用状态。安装过程跳过浏览器下载，请通过 Koishi Puppeteer 服务配置可用的 Chrome / Chromium 路径。Shotium 为可选 SDK，Puppeteer 服务为可选注入，未安装或启用所选后端时会明确提示缺少依赖。
-
-以后在 Koishi 设置的“渲染设置”中选择渲染器，也可修改 `koishi.yml` 对应 phi-plugin 实例的 `renderer`。保存后原位切换渲染器及并发、超时、质量设置，无需重载插件或重启宿主；旧请求继续完成，后续请求使用新后端。缺少所选服务或 SDK 时拒绝此次切换并保留当前后端。切换到尚未安装的后端前，可重新执行安装器选择该后端；安装器会保留之前已安装的另一后端，方便后续切换。
-
-若原先使用独立版本的同名`koishi-plugin-phi-plugin`插件，请先迁移，脚本不会覆盖它。
-
-#### Koishi 指令管理
-
-Koishi 加载插件后还会每分钟执行“phi-Bot状态与正式别名同步”：上报 Bot 状态并处理 API 下发事项；正式别名距上次成功同步满 6 小时才重新下载。任务遵循 API 总开关和版本检查，不重叠执行，插件卸载或重载时自动清理旧定时器。启动时的首次同步仍由原有 API 初始化流程负责。
-
-插件通过 Koishi 的 `ctx.command()` 注册功能，可在指令管理中查看、调整权限或设置别名。常用功能直接注册在命令头下，例如 `/p help`、`/p b30`、`/p score`（管理标识为 `p.help`、`p.b30`、`p.score`）；不常用功能按分类展开，例如 `/p songs alias`、`/p account unbind`。修改命令头时旧注册随重载清理；原来绑定旧指令标识的权限和别名设置需按新标识调整。游戏答题和会话确认仍作为普通消息处理。
-
-Koishi 端的主人判定沿用 Koishi 的权限等级：等级 ≥ 4（控制台里的管理员）视为主人，其余一律为 `false`；Yunzai 端继续使用框架提供的 `isMaster`。`repu`、`gx`、`backup`、`tkls`、`botclaimlink`、`myset` 等主人功能按该标记放行或拒绝。指令注册本身使用最低等级（`authority: 1`，所有人都能触发），需要更细的限制可在控制台的指令管理中为具体指令叠加权限。群组管理员判定（`e.isAdmin`、`e.member`）暂未在 Koishi 端映射，相关功能在 Koishi 端仍按无权限处理。
-
-顶层常用入口为 `help`、`b30`、`bind`、`update`、`score`、`suggest`、`info`、`song`、`sign`。其他功能放入成绩 `scores`、账号 `account`、曲目 `songs`、帮助 `guides`、API `api`、别名提案 `proposals`、Bot `bot`、谱面 `charts`、游戏 `games`、管理 `admin`、市场 `market`、日常 `daily`、排行 `ranking`、设置 `settings`、更新 `maintenance`、用户 `user` 分类。当前共 9 个常用入口和 16 个分类。默认不向 Discord 下发任何斜线指令，打开总开关并按需勾选后，这些入口与分类才会出现在 Discord 菜单中。命令头为空时省略根分组，例如 `/b30`、`/songs alias`。
-
-Koishi 设置中的“Koishi 快捷指令”由一个 Discord 指令总开关和一组树形勾选项组成，两者初始都未启用/未勾选，因此新装或未配置的插件不会向 Discord 注册任何斜线指令，只保留原聊天调用。打开总开关后：勾选分组即添加该分类菜单，展开后勾选子命令即将其添加到顶层快捷指令。父子独立勾选，不自动联动。单独勾选的功能不再在分类中重复显示，空分类自动省略；未选功能仍保留原聊天调用和权限检查，清空所有勾选可关闭快捷菜单。保存后由 Koishi 重载插件并自动同步。指令与非空分类合计最多 25 个顶层入口，超限只记录日志警告、注册照常完成。调整顶层/分类位置会改变管理标识，原权限与别名配置需按新标识调整。总开关与树形设置仅提供给 Koishi，不出现在 Guoba 设置中；已有两组配置会继续读取，首次编辑树形选择后使用新配置。
-
-正则命令头仍用于匹配聊天内容。对于 `phi|pg`、`(?:phi|pg)` 这类命令头，使用首个字面量分支 `phi` 作为管理分组；无法提取字面量的复杂正则使用 `phi-plugin` 分组，不将正则符号作为指令名。
-
-注册命名冲突时，整棵指令树按“空头 → p → phi → phigros → phi-plugin”回退；用户显式设置的非空命令头优先尝试。空头模式只要有一个顶层名称被已有指令或别名占用，就为整棵树选择下一个可用根分组。例如已有系统 `help` 时使用 `/p help`、`/p b30`，不向系统帮助添加子命令。所有候选均占用时明确报错，可设置其他命令头。聊天匹配规则不随注册回退改变；系统 `/help` 优先，Phi 帮助可通过 `#help`（宿主未占用该写法时）或 `/p help` 调用。实际名称可在日志和指令管理中查看。
-
-插件只把指令注册到 Koishi：斜线指令树由 Koishi 的指令管理器按 `slash` 标记生成，上传则交给平台适配器统一管理。Koishi 在启动就绪与机器人上线时自行提交，插件在注册、改命令头或换勾选后也只调用同一入口，不再自行计算快照、去重、重试或清空。重复请求、限流退避与远端清理由适配器负责（Discord 适配器须启用其自身的斜线指令开关，否则适配器会直接忽略提交）；离线机器人由 Koishi 在其上线时同步。总开关关闭或没有任何勾选时指令树为空，插件不会主动清空 Discord 上已上传的菜单，需要时可关闭适配器的斜线指令或手动清理。
-
-注册前仍会校验 Discord 的名称与层级约定：每层名称 1–32 字符、合法小写名称、最多三级，非法名称会明确报错并中止注册。每层 25 个子项与全局 100 个根指令的约定降级为日志警告，超限不再阻止注册，真正的约束由适配器与 Discord 在提交时给出。Discord 中 `/p help`、`/p b30` 可直接执行，无需重复输入完整指令；曲名等参数填入可选的 `args` 字段，例如 `/p score args:曲名`，具体格式由业务功能校验。
-
-聊天中继续使用原有写法，命令头 `cmdhead` 可以自定义、使用正则或留空：
-
-| cmdhead | 示例 |
-| --- | --- |
-| `phi` | `/phihelp`、`#phi help`、`/phi b30` |
-| `pg` | `/pghelp`、`/pg b30` |
-| 空字符串 | `/help`、`/b30` |
-| `phi\|pg` | `/phihelp`、`/pghelp` |
-
-Koishi 的全局前缀与 `cmdhead` 分别生效。例如 Koishi 前缀为 `!`、`cmdhead` 为空时，可发送 `!b30`；全局前缀也为空时可直接发送 `b30`。原有 `/`、`#` 写法仍兼容。保存命令头设置后由 Koishi 重载插件并重新匹配指令。
-
-管理标识和 Koishi 别名也可直接调用，例如 `pg.b30`、`pg.score 曲名`；兼容在参数中传入完整原始指令。复杂正则命令头无法还原为字面量时，可通过 `args` 传入完整原始指令。所有调用都会经过 Koishi 的命令权限检查；原有业务权限检查仍保留。
-
-#### Koishi 设置页更新按钮
-
-插件启用并加载控制台扩展后，设置表单顶部提供“更新插件”和“更新曲绘库”两行按钮，点击即可执行，无需保存设置。仅控制台权限等级 4 及以上用户可以执行；页面显示更新进度和结果，并阻止重复启动。
-
-已有仓库执行 `git pull --ff-only`，保留当前分支和远程配置；有未提交修改或无法快进时停止，不强制覆盖。曲绘库尚未下载时，按已保存的 `downIllUrl` 和 `githubProxy` 克隆。插件更新完成后请重载插件，若依赖发生变化则重新运行安装脚本。按钮不会自动重启 Koishi；接入此控制台扩展无需改动本体 `package.json`。
-
-</details>
-
+详细安装方法及排障请见 [README.dsh.md](./README.dsh.md）
 
 ---
 
@@ -333,7 +229,7 @@ Koishi 的全局前缀与 `cmdhead` 分别生效。例如 Koishi 前缀为 `!`�
 
 ---
 
-### 支持我的创作
+### 支持原仓库作者的创作
 
 [<img src="https://github.com/user-attachments/assets/8c181f08-a2b6-4e67-8b61-bd2e4027a6a4" width="400" />](https://afdian.com/a/Feijiang_)  
 
@@ -341,7 +237,7 @@ Koishi 的全局前缀与 `cmdhead` 分别生效。例如 Koishi 前缀为 `!`�
 
 #### 赞助者
 
-感谢以下赞助者对本项目的支持，鸣谢名单可能更新不及时，欢迎来QQ催我！
+感谢以下赞助者对本项目的支持。(数据来自上游仓库)
 
 <table>
     <tr>
@@ -377,6 +273,9 @@ Koishi 的全局前缀与 `cmdhead` 分别生效。例如 Koishi 前缀为 `!`�
 
 ![Alt](https://repobeats.axiom.co/api/embed/3ba1307fae8ac160167cbb2556334fe324ce3065.svg "Repobeats analytics image")
 
+### BUG反馈
+ 发邮件给lamonpaper0854@163.com即可
+
 ### Star History
 
 
@@ -400,6 +299,7 @@ Koishi 的全局前缀与 `cmdhead` 分别生效。例如 Koishi 前缀为 `!`�
 5. 谱师数据来源于 [DP-Tool](https://daogemm.github.io/)
 
 ###### 写的不好，轻喷……
+###### 顺带一提在做适配的时候用了AI
 
 ### 友情链接
 
