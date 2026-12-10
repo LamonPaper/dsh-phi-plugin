@@ -379,7 +379,6 @@ Koishi 的全局前缀与 `cmdhead` 分别生效。例如 Koishi 前缀为 `!`�
 
 ### Star History
 
-## Star History
 
 <a href="https://www.star-history.com/?repos=lamonpaper%2Fdsh-phi-plugin&type=date&legend=top-left">
  <picture>
