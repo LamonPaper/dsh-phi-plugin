@@ -6,8 +6,8 @@
   </h1>
 
   ### 注意
-  # 如果你在寻找适用于Yunzai-bot的Phi-Plugin，请前往 [Phi-Plugin](https://github.com/Catrong/phi-plugin)
-  # 精简版请前往 [DSH-Phi-Plugin-Lite](https://github.com/LamonPaper/dsh-phi-plugin-lite)
+  ### 如果你在寻找适用于Yunzai-bot的Phi-Plugin，请前往 [Phi-Plugin](https://github.com/Catrong/phi-plugin)
+  ### 精简版请前往 [DSH-Phi-Plugin-Lite](https://github.com/LamonPaper/dsh-phi-plugin-lite)
   
 [![Guild](https://img.shields.io/badge/频道-Hutao114Pgr939-9cf?style=flat-square&logo=GroupMe)](https://pd.qq.com/s/e3z86q6bw)
 [![Guild](https://img.shields.io/badge/频道-RkBwFBaRqa-9cf?style=flat-square&logo=Discord)](https://discord.gg/invite/RkBwFBaRqa)
