@@ -4,9 +4,10 @@
   
 ### 中文 | [English](./README_en.md)
   </h1>
-## 注意
-  如果你在寻找适用于Yunzai-bot的Phi-Plugin，请前往 <https://github.com/Catrong/phi-plugin>
-  精简版请前往 <https://github.com/LamonPaper/dsh-phi-plugin-lite>
+
+  ### 注意
+  # 如果你在寻找适用于Yunzai-bot的Phi-Plugin，请前往 [Phi-Plugin](https://github.com/Catrong/phi-plugin)
+  # 精简版请前往 [DSH-Phi-Plugin-Lite](https://github.com/LamonPaper/dsh-phi-plugin-lite)
   
 [![Guild](https://img.shields.io/badge/频道-Hutao114Pgr939-9cf?style=flat-square&logo=GroupMe)](https://pd.qq.com/s/e3z86q6bw)
 [![Guild](https://img.shields.io/badge/频道-RkBwFBaRqa-9cf?style=flat-square&logo=Discord)](https://discord.gg/invite/RkBwFBaRqa)
@@ -56,7 +57,7 @@ plugin_manager install_bundle  target: "<仓库路径>\phi-plugin-dsh"
 
 安装后条目 id 为 `include:phi-plugin-dsh`，启用/停用都用这个 id；命令行安装同 id 用 `plugin_manager set_plugin`。
 
-详细安装方法及排障请见 [README.dsh.md](./README.dsh.md）
+详细安装方法及排障请见 [README.dsh.md](./README.dsh.md)
 
 ---
 
