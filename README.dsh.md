@@ -17,7 +17,7 @@
 
 ```powershell
 # 在 DSH 会话里（或用插件管理 GUI）
-plugin_manager install_bundle  target: "C:\Users\<你>\Downloads\phi-plugin-dsh-1.0.3-dsh.1.tgz"
+plugin_manager install_bundle  target: "C:\Users\<你>\Downloads\phi-plugin-dsh-1.0.3-dsh.2.tgz"
 ```
 
 装完条目 id 是 `include:phi-plugin-dsh`；运行依赖（`art-template`、`chokidar`、`puppeteer-core` 等 40+ 个包）由 pnpm 自动装齐。
@@ -90,7 +90,7 @@ QQ 群里的桥接支持这几种写法（都带 `#` / `/` 前缀，语义唯一
 | --- | --- | --- |
 | 平台层 | `components/platform/{yunzai,koishi}.js` | 新增 `components/platform/dsh.js`，在 `index.js` 里先 `setPlatformAdapter()` 再加载 `runtime.js` |
 | 渲染 | `puppeteer` / `shotium` | `puppeteer-core` 驱动本机 Edge/Chrome（`Config.chromiumPath` 可覆盖，默认自动探测） |
-| 曲绘包 | `#phi downill` 拉取约 4.7GB 的 `phi-plugin-ill` 仓库 | 不下载整包：`getInfo.getill()` 缺图时改用在线曲绘，渲染前由 `prefetchRenderImages()` 下载并缓存到 `temp/remote/` |
+| 曲绘包 | `#phi downill` 拉取约 4.7GB 的 `phi-plugin-ill` 仓库 | 不下载整包：`getInfo.getill()` 缺图时改用在线曲绘，渲染前由 `prefetchRenderImages()`（不限嵌套层级、按魔数校验图片）并发限流下载并缓存到 `temp/remote/`；镜像 404/429 时回退到 GitHub raw（gh-proxy / 直连） |
 | 自更新 | `git pull` + 重启 | `#phi 更新`、`#phi 更新曲绘` 直接给出说明（由 DSH 插件管理负责更新） |
 | 定时任务 | 由宿主调度 `aliasProposal` 同步任务 | 宿主不调度；需要时手动执行相关指令 |
 | 缓存 / Redis | 宿主自带 redis | `FileRedis`（内存 Redis + 写入 `data/dsh/redis.json`），插件重载不丢状态 |

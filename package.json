@@ -1,6 +1,6 @@
 {
   "name": "phi-plugin-dsh",
-  "version": "1.0.3-dsh.1",
+  "version": "1.0.3-dsh.2",
   "description": "phi-plugin for DeepSeek Harness：Phigros 查分、B19、曲目信息、定数表、排行榜、猜曲绘/猜字母/猜RKS、商店、别名、主题等全部功能，渲染与美术风格沿用上游 phi-plugin。",
   "type": "module",
   "main": "./index.js",

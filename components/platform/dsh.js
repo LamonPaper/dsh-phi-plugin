@@ -17,6 +17,7 @@ import fs from 'node:fs'
 import fsp from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import YAML from 'yaml'
 import MemoryRedis from './memoryRedis.js'
 import { FallbackRenderer, withReliableTemplateCache } from './yunzai.js'
 import { pluginRoot } from '../../model/filesystem/path.js'
@@ -125,12 +126,176 @@ const remoteImagePattern = /^https?:\/\/\S+?\.(png|jpe?g|webp|gif)(\?\S*)?$/i
 /** @type {Map<string, Promise<string | null>>} */
 const remoteImageTasks = new Map()
 
+/** 在线曲绘镜像（cnb / xtower）目录名 → 上游 GitHub phi-plugin-ill 目录名。 */
+const upstreamIllDirs = {
+    illustration: 'ill',
+    illustrationBlur: 'illBlur',
+    illustrationLowRes: 'illLow',
+    chap: 'chap',
+}
+
+/** 与 model/game/getInfo.js 的 onlinePhiIllSources[3]/[4] 保持一致。 */
+const mirrorIllBases = [
+    'https://cnb.cool/r-0semi/asset-xtower/-/git/raw/master',
+    'https://r-0semi.xtower.site',
+]
+
+const upstreamIllBase = 'https://raw.githubusercontent.com/Catrong/phi-plugin-ill/main'
+const defaultGithubProxy = 'https://gh-proxy.com'
+
+/**
+ * 读取 config.yaml 里的 githubProxy（上游默认 https://gh-proxy.com）。
+ * 直接读文件，避免平台层反向 import Config 造成循环依赖。
+ * @returns {string | false}
+ */
+function readGithubProxy() {
+    try {
+        const text = fs.readFileSync(path.join(pluginRoot, 'config', 'config', 'config.yaml'), 'utf8')
+        const cfg = YAML.parse(text) || {}
+        const raw = cfg.githubProxy
+        if (raw === false || raw === 'false' || raw === '') return false
+        if (typeof raw === 'string' && raw.trim()) return raw.trim().replace(/\/$/, '')
+    } catch {
+        // ignore
+    }
+    return defaultGithubProxy
+}
+
+/**
+ * 把镜像直链转成上游 GitHub 直链（407/404 时兜底）。
+ * gh-proxy 对百分号编码的中文路径会 404，这里解码成原始文件名。
+ * @param {string} url
+ * @param {string | false} githubProxy
+ * @returns {string[]}
+ */
+function buildImageFallbackUrls(url, githubProxy) {
+    for (const base of mirrorIllBases) {
+        if (!url.startsWith(base + '/')) continue
+        const rest = url.slice(base.length + 1)
+        const slash = rest.indexOf('/')
+        if (slash < 0) return []
+        const dir = upstreamIllDirs[rest.slice(0, slash)]
+        if (!dir) return []
+        let file = rest.slice(slash + 1)
+        try {
+            file = decodeURIComponent(file)
+        } catch {
+            // keep as-is
+        }
+        const raw = `${upstreamIllBase}/${dir}/${file}`
+        const urls = []
+        if (githubProxy) urls.push(`${githubProxy}/${raw}`)
+        urls.push(raw)
+        return urls
+    }
+    return []
+}
+
+/** 简单计数信号量：cnb 镜像并发超过 4 会返回 429。 */
+class DownloadSemaphore {
+    /** @param {number} max */
+    constructor(max) {
+        this.max = max
+        this.active = 0
+        /** @type {Array<() => void>} */
+        this.queue = []
+    }
+
+    async acquire() {
+        if (this.active < this.max) {
+            this.active++
+            return
+        }
+        await new Promise(resolve => { this.queue.push(/** @type {any} */ (resolve)) })
+    }
+
+    release() {
+        const next = this.queue.shift()
+        if (next) next()
+        else this.active--
+    }
+}
+
+const remoteDownloadSemaphore = new DownloadSemaphore(4)
+const REMOTE_FETCH_ATTEMPTS = 3
+
+/**
+ * 按魔数判断是否真的是图片，拦截 404/429 的 JSON/HTML 错误体和截断文件。
+ * 不绑定扩展名：镜像里偶有扩展名与实际格式不一致的文件。
+ * @param {Buffer} buffer
+ */
+function isImageBuffer(buffer) {
+    if (!buffer || buffer.length < 12) return false
+    if (buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47) return true
+    if (buffer[0] === 0xff && buffer[1] === 0xd8) return true
+    if (buffer.subarray(0, 3).toString('ascii') === 'GIF') return true
+    if (buffer.subarray(0, 4).toString('ascii') === 'RIFF' && buffer.subarray(8, 12).toString('ascii') === 'WEBP') return true
+    return false
+}
+
+/**
+ * 下载并解码一个候选地址，429/5xx/网络错误重试，4xx 直接换下一个候选。
+ * @param {string} url
+ * @returns {Promise<Buffer | null>}
+ */
+async function fetchImageCandidate(url) {
+    for (let attempt = 0; attempt < REMOTE_FETCH_ATTEMPTS; attempt++) {
+        if (attempt > 0) {
+            await new Promise(resolve => setTimeout(resolve, 250 * 2 ** attempt + Math.floor(Math.random() * 100)))
+        }
+        let response
+        try {
+            response = await fetch(url, {
+                signal: AbortSignal.timeout(30000),
+                headers: { 'User-Agent': 'phi-plugin-dsh' },
+            })
+        } catch {
+            continue
+        }
+        if (response.ok) {
+            let buffer
+            try {
+                buffer = Buffer.from(await response.arrayBuffer())
+            } catch {
+                continue
+            }
+            if (isImageBuffer(buffer)) return buffer
+            continue
+        }
+        await response.arrayBuffer().catch(() => {})
+        if (response.status === 429 || response.status >= 500) continue
+        return null
+    }
+    return null
+}
+
+/**
+ * 带并发上限与源回退的下载。
+ * @param {string} url
+ * @param {string | false} githubProxy
+ * @returns {Promise<Buffer | null>}
+ */
+async function downloadRemoteImage(url, githubProxy) {
+    await remoteDownloadSemaphore.acquire()
+    try {
+        const candidates = [url, ...buildImageFallbackUrls(url, githubProxy)]
+        for (const candidate of candidates) {
+            const buffer = await fetchImageCandidate(candidate)
+            if (buffer) return buffer
+        }
+        return null
+    } finally {
+        remoteDownloadSemaphore.release()
+    }
+}
+
 /**
  * 下载远程图片到本地缓存，失败时返回 null（调用方保留原 URL 让浏览器直连）。
  * @param {string} url
+ * @param {string | false} githubProxy
  * @returns {Promise<string | null>}
  */
-async function cacheRemoteImage(url) {
+async function cacheRemoteImage(url, githubProxy) {
     const hit = remoteImageTasks.get(url)
     if (hit) return hit
     const task = (async () => {
@@ -138,13 +303,35 @@ async function cacheRemoteImage(url) {
             const digest = createHash('sha1').update(url).digest('hex')
             const ext = (url.match(remoteImagePattern)?.[1] || 'png').toLowerCase().replace('jpeg', 'jpg')
             const target = path.join(remoteImageDir, `${digest}.${ext}`)
-            if (fs.existsSync(target) && fs.statSync(target).size > 0) return target
+            if (fs.existsSync(target)) {
+                try {
+                    const stat = fs.statSync(target)
+                    if (stat.size >= 32) {
+                        const fd = fs.openSync(target, 'r')
+                        try {
+                            const head = Buffer.alloc(16)
+                            fs.readSync(fd, head, 0, 16, 0)
+                            if (isImageBuffer(head)) return target
+                        } finally {
+                            fs.closeSync(fd)
+                        }
+                    }
+                } catch {
+                    // 读取失败按缓存损坏处理，下面重新下载
+                }
+                await fsp.rm(target, { force: true }).catch(() => {})
+            }
             await fsp.mkdir(remoteImageDir, { recursive: true })
-            const response = await fetch(url, { signal: AbortSignal.timeout(30000) })
-            if (!response.ok) return null
-            const buffer = Buffer.from(await response.arrayBuffer())
-            if (!buffer.length) return null
-            await fsp.writeFile(target, buffer)
+            const buffer = await downloadRemoteImage(url, githubProxy)
+            if (!buffer) return null
+            const tmp = `${target}.${process.pid}.${Date.now()}.tmp`
+            try {
+                await fsp.writeFile(tmp, buffer)
+                await fsp.rename(tmp, target)
+            } catch (err) {
+                await fsp.rm(tmp, { force: true }).catch(() => {})
+                throw err
+            }
             return target
         } catch {
             return null
@@ -165,38 +352,44 @@ async function cacheRemoteImage(url) {
  */
 export async function prefetchRenderImages(data) {
     const urls = []
-    const walk = (node, depth) => {
-        if (!node || typeof node !== 'object' || depth > 3) return
+    // 不限层级：update 卡片的曲绘藏在 box_line[行][组].song[].illustration 里（深度 5+），
+    // 之前 depth > 3 直接截断，导致这些曲绘全部没进预取、浏览器只能直连镜像被 429 丢图。
+    const walk = (node, seen) => {
+        if (!node || typeof node !== 'object' || seen.has(node)) return
+        seen.add(node)
         for (const key of Object.keys(node)) {
             const value = node[key]
             if (typeof value === 'string') {
                 if (remoteImagePattern.test(value)) urls.push(value)
             } else if (value && typeof value === 'object') {
-                walk(value, depth + 1)
+                walk(value, seen)
             }
         }
     }
-    walk(data, 0)
+    walk(data, new WeakSet())
     if (!urls.length) return data
 
     // 一张卡里可能同时有曲绘、模糊底图等多张远程图，串行下载会让首屏多等好几个 RTT。
+    // 但 cnb 镜像并发过高会返回 429，所以下载并发由 downloadRemoteImage 限制在 4。
     const unique = [...new Set(urls)]
+    const githubProxy = readGithubProxy()
     const cached = new Map()
-    await Promise.all(unique.map(async (url) => { cached.set(url, (await cacheRemoteImage(url)) || null) }))
+    await Promise.all(unique.map(async (url) => { cached.set(url, (await cacheRemoteImage(url, githubProxy)) || null) }))
 
-    const apply = (node, depth) => {
-        if (!node || typeof node !== 'object' || depth > 3) return
+    const apply = (node, seen) => {
+        if (!node || typeof node !== 'object' || seen.has(node)) return
+        seen.add(node)
         for (const key of Object.keys(node)) {
             const value = node[key]
             if (typeof value === 'string') {
                 const local = cached.get(value)
                 if (local) node[key] = local
             } else if (value && typeof value === 'object') {
-                apply(value, depth + 1)
+                apply(value, seen)
             }
         }
     }
-    apply(data, 0)
+    apply(data, new WeakSet())
     return data
 }
 

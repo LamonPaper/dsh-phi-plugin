@@ -26,7 +26,7 @@ import { dataPath, pluginRoot } from './model/filesystem/path.js'
 export const name = 'phi-plugin-dsh'
 
 /** 每个 ESM 模块实例一个 tag：用来判断插件热重载是否真的换了一份模块。 */
-const BUILD_STAMP = 'build-2026-12-09T20:05'
+const BUILD_STAMP = 'build-2026-12-15T23:28'
 const MODULE_TAG = crypto.randomUUID()
 /** 渲染会话的归属标记：池子只有一个，重载时用来收走上一轮的会话。 */
 const POOL_OWNER_KEY = Symbol.for('phi-plugin-dsh.pool-owner')
