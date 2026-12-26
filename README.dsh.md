@@ -5,6 +5,7 @@
 让原本面向 Yunzai / Koishi 的插件可以直接跑在 DeepSeek Harness 里，并通过工具 `phi_plugin` 对话调用。
 
 - 上游版本：`phi-plugin` v1.0.2（运行期自检显示 v1.0.3，取自上游 `components/Version.js`）
+- 曲库数据：2026-12-26 同步自上游 `Catrong/phi-plugin` main（提交 `71163c1 优化显示`），共 332 首曲目，新增 5 首（OMG / STARGAZERS / Written Lines / Pierrot Fixer / Never Say Goodbye）
 - 上游作者：Catrong 及 phi-plugin 贡献者
 - 许可证：与上游一致 —— `package.json` 声明 **ISC**，随仓库附带的 `LICENSE` 文件为 **GPL-3.0**
   （上游本身即同时存在这两种声明，本移植版未做改动，以保持一致）
