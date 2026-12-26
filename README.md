@@ -43,7 +43,7 @@
 
 ```powershell
 # 在 DSH 会话里（或用插件管理 GUI）
-plugin_manager install_bundle  target: "C:\Users\<你>\Downloads\phi-plugin-dsh-1.0.3-dsh.1.tgz"
+plugin_manager install_bundle  target: "C:\Users\<你>\Downloads\phi-plugin-dsh-1.0.3-dsh.3.tgz"
 ```
 
 装完条目 id 是 `include:phi-plugin-dsh`；运行依赖（`art-template`、`chokidar`、`puppeteer-core` 等 40+ 个包）由 pnpm 自动装齐。
